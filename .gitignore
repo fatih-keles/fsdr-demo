@@ -1,0 +1,31 @@
+# Python and test output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration and credentials
+config.json
+config.*.json
+*.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.my.cnf
+.mylogin.cnf
+
+# Local deployment packages, dumps and editor files
+/fsdr-demo*.tar.gz
+*.sql.gz
+*.dump
+*.log
+*.swp
+*~
+.DS_Store

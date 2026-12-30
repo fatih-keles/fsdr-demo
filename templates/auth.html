@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sign up' if signup else 'Log in' }}{% endblock %}
+{% block body %}
+<section class="narrow panel">
+  <h1>{{ 'Create an account' if signup else 'Welcome back' }}</h1>
+  <p>{% if selection.slot %}{{ 'Sign up' if signup else 'Log in' }} to review your appointment. Your time is not reserved yet.{% elif signup %}Book and manage your dental visits in one place.{% else %}Log in to manage your appointments.{% endif %}</p>
+  {% if problem %}<p class="notice warning" role="alert">{{ problem }}</p>{% endif %}
+  <form method="post" class="stack">
+    {{ csrf() }}
+    {% if signup %}
+      <label>Full name<input name="name" autocomplete="name" required maxlength="100" value="{{ request.form.get('name','') }}"></label>
+    {% endif %}
+    <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email','') }}"></label>
+    <label>Password
+      <span class="password">
+        <input name="password" type="password" autocomplete="{{ 'new-password' if signup else 'current-password' }}" required {% if signup %}minlength="10"{% endif %} maxlength="128">
+        <button type="button" aria-label="Show password" hidden>{{ icon('eye') }}</button>
+      </span>
+      {% if signup %}<small>Use at least 10 characters and a password unique to this demo.</small>{% endif %}
+    </label>
+    <button class="button" type="submit">{{ 'Create account' if signup else 'Log in' }} {{ icon('arrow',18) }}</button>
+  </form>
+  <p class="switch">{{ 'Already have an account?' if signup else 'New to Pearl Dental?' }}
+    <a href="{{ url_for('auth' if signup else 'signup', **selection) }}">{{ 'Log in' if signup else 'Sign up' }}</a>
+  </p>
+</section>
+{% endblock %}

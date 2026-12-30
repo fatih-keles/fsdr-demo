@@ -1,0 +1,21 @@
+[Unit]
+Description=Pearl Dental appointment booking
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pearl-dental
+Group=pearl-dental
+WorkingDirectory=/opt/pearl-dental
+Environment=PEARL_CONFIG=/etc/pearl-dental/config.json
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/pearl-dental/venv/bin/python -m gunicorn --no-control-socket --bind 127.0.0.1:8173 --workers 2 --threads 2 app:app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

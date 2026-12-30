@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block body %}
+<section class="intro">
+  <h1>My appointments</h1>
+  <div class="meta"><span>{{ icon('pin',17) }} Dubai Marina Clinic</span><i></i><span>{{ icon('globe',17) }} Dubai time (GMT+4)</span></div>
+</section>
+{% for group, visits in [('Upcoming',upcoming),('Past',history)] %}
+  {% if group=='Upcoming' or visits %}
+  <section class="panel visits">
+    <div class="row">
+      <h2>{{ icon('calendar',23) }} {{ group }}</h2>
+      {% if group=='Upcoming' %}<a class="button compact" href="{{ url_for('index') }}">Book appointment</a>{% endif %}
+    </div>
+    {% for visit in visits %}
+      <article class="visit">
+        <div class="doctor">
+          {{ avatar(visit.dentist_id) }}
+          <div class="details"><strong>{{ visit.name }}</strong><small>{{ visit.reason }}</small></div>
+        </div>
+        <div class="details"><strong>{{ visit.starts_at.strftime('%a, %-d %b %Y') }}</strong><small>{{ visit.starts_at|clock }} · 30 min</small></div>
+        <small>Ref. #{{ '%05d'|format(visit.id) }}</small>
+        {% if group=='Upcoming' %}
+        <details>
+          <summary>Cancel visit</summary>
+          <form method="post" action="{{ url_for('cancel',appointment_id=visit.id) }}">
+            {{ csrf() }}
+            <button type="submit" class="danger">Confirm cancellation</button>
+          </form>
+        </details>
+        {% endif %}
+      </article>
+    {% else %}
+      <div class="empty">You have no upcoming appointments.</div>
+    {% endfor %}
+  </section>
+  {% endif %}
+{% endfor %}
+{% endblock %}

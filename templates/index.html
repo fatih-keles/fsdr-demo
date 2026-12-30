@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="intro">
+  <h1>Book an appointment</h1>
+  <div class="meta"><span>{{ icon('pin',17) }} Dubai Marina Clinic</span><i></i><span>{{ icon('globe',17) }} Dubai time (GMT+4)</span></div>
+</section>
+<div class="booking">
+  <section class="panel dentists">
+    <h2>{{ icon('dentist',24) }} Choose a dentist</h2>
+    <div class="choices">
+      {% for d in dentists %}
+        <a class="doctor" href="{{ url_for('index', dentist=d.id, week=week) }}" {% if d.id==dentist.id %}aria-current="true"{% endif %}>
+          {{ avatar(d.id) }}
+          <span class="details"><strong>{{ d.name }}</strong><small>{{ d.specialty }}</small></span>
+          <span class="tick">{% if d.id==dentist.id %}{{ icon('check',15) }}{% endif %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel calendar" id="calendar" aria-label="Calendar for {{ dentist.name }}">
+    <div class="row"><h2>{{ icon('calendar',23) }} Date &amp; time</h2><span class="duration">{{ icon('clock',16) }} 30 min visit</span></div>
+    <div class="row month">
+      {% set start, end = days[0].day, days[-1].day %}
+      <h3>{% if start.month==end.month %}{{ start.strftime('%B %Y') }}{% else %}{{ start.strftime('%b %Y' if start.year!=end.year else '%b') }} – {{ end.strftime('%b %Y') }}{% endif %}</h3>
+      <div class="move">
+        <a href="{{ url_for('index', dentist=dentist.id, day=today) }}" class="today">Today</a>
+        {% for delta, label, symbol in [(-1,'Previous','prev'), (1,'Next','next')] %}
+          {% if 0 <= week+delta < weeks %}
+            <a href="{{ url_for('index', dentist=dentist.id, week=week+delta) }}" aria-label="{{ label }} week">{{ icon(symbol,17) }}</a>
+          {% else %}
+            <button disabled aria-label="{{ label }} week">{{ icon(symbol,17) }}</button>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="week">
+      {% for day in days %}
+        {% set label=day.day.strftime('%A, %d %B') ~ (', ' ~ day.count ~ ' available' if day.count else (', fully booked' if day.slots else ', closed')) %}
+        <a {% if day.count %}href="{{ url_for('index', dentist=dentist.id, day=day.day, week=week) }}"{% else %}aria-disabled="true"{% endif %}
+           {% if chosen.day == day.day %}aria-current="date"{% endif %} aria-label="{{ label }}" title="{{ label }}">
+          {{ day.day.strftime('%a') }}<strong>{{ day.day.day }}</strong><i></i>
+        </a>
+      {% endfor %}
+    </div>
+    <form method="get" action="{{ url_for('review') }}" class="picker">
+      <input type="hidden" name="dentist" value="{{ dentist.id }}">
+      <div class="row subhead"><h3 id="time-heading">Available times</h3><small>{{ chosen.day.strftime('%A, %-d %B') }}</small></div>
+      {% if chosen.count %}
+        <div class="slots" role="radiogroup" aria-labelledby="time-heading">
+          {% for time, free in chosen.slots.items() %}
+            <label>
+              <input type="radio" name="slot" required value="{{ time.isoformat(timespec='minutes') }}" {% if not free %}disabled{% endif %}>
+              <span>{{ time|clock }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">No openings on this date. Choose another day or week.</div>
+      {% endif %}
+      <div class="row proceed">
+        <span id="selection" aria-live="polite" data-date="{{ chosen.day.strftime('%a, %-d %b') }}">Select a time to continue</span>
+        <button class="button" type="submit" {% if not chosen.count %}disabled{% endif %}>Continue {{ icon('arrow',18) }}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
